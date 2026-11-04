@@ -1,0 +1,13 @@
+{
+  "name": "vonage-multi-agent-caller-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build", "dev": "vite" },
+  "dependencies": {
+    "@vonage/client-sdk": "^2.11.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": { "@vitejs/plugin-react": "^4.4.1", "vite": "^6.3.5" }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "vonage-multi-agent-caller-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/**/*.test.js"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.1"
+  },
+  "dependencies": {
+    "@vonage/jwt": "^1.2.2",
+    "@vonage/vcr-sdk": "^2.1.5",
+    "cookie-parser": "^1.4.7",
+    "csv-parse": "^6.1.0",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2"
+  }
+}
