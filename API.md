@@ -37,7 +37,6 @@ The download endpoints authenticate to Vonage on the server and stream the prote
 
 - `POST|GET /answer`
 - `POST /event`
-- `POST /whatsapp`
 - `POST /recordings`
 - `POST /call-event/:agentName`
 

@@ -102,7 +102,7 @@ export function createWebhookRouter(repository, sequential) {
           withRecording(),
           {
             action: 'talk',
-            text: 'This is a call from ABC. Press 1 for English or press 2 for Malay.'
+            text: 'This is a call from WealthBridge. Press 1 for English or press 2 for Malay.'
           },
           {
             action: 'input',
@@ -124,7 +124,6 @@ export function createWebhookRouter(repository, sequential) {
         withRecording(),
         {
           action: 'connect',
-          eventUrl: [publicUrl('/event')],
           from: config.whatsappFrom,
           endpoint: [{ type: 'whatsapp', number: customerNumber }]
         }
@@ -137,6 +136,33 @@ export function createWebhookRouter(repository, sequential) {
   router.post('/event', async (req, res, next) => {
     try {
       const body = req.body || {};
+      const eventType = body.event || "";
+
+      console.log("voice event body", body)
+
+      if (body.message_uuid && body.to && body.from == config.whatsappFrom && body.status == "rejected") {
+        const customers = await repository.findCustomersByNumber(body.to.replace(/^\+/, ''));
+            await Promise.all(
+              customers.map(async (customer) =>
+                repository.saveCustomer({ ...customer, permissionStatus: "failed", updatedAt: nowIso() })
+              )
+            );
+          return res.sendStatus(204);
+      }
+
+      if (eventType == "call_permission_reply") {
+        const from = body.from || body.sender?.number || body.whatsapp?.number;
+        const permissionStatus = body.status || body.sender?.status || body.whatsapp?.status;
+        if (!from || !permissionStatus) return res.sendStatus(204);
+        const customers = await repository.findCustomersByNumber(from.replace(/^\+/, ''));
+        await Promise.all(
+          customers.map(async (customer) =>
+            repository.saveCustomer({ ...customer, permissionStatus, updatedAt: nowIso() })
+          )
+        );
+        return res.sendStatus(204);
+      }
+      
       const uuid = body.uuid || body.call_uuid || body.callUuid;
       const callId = customData(body).callId || body.call_id;
       const call = callId
@@ -169,32 +195,6 @@ export function createWebhookRouter(repository, sequential) {
           duration: updates.duration
         });
       }
-      return res.sendStatus(204);
-    } catch (error) {
-      return next(error);
-    }
-  });
-
-  router.post('/whatsapp', async (req, res, next) => {
-    try {
-      const body = req.body || {};
-      const from = body.from || body.sender?.number || body.whatsapp?.number;
-      const reply = body.reply || body.message?.reply;
-      const id = String(reply?.id || '').toLowerCase();
-      const title = String(reply?.title || '').toLowerCase();
-      const permissionStatus =
-        id === 'allow' || title === 'allow'
-          ? 'approved'
-          : id === 'deny' || title === 'deny'
-            ? 'denied'
-            : null;
-      if (!from || !permissionStatus) return res.sendStatus(204);
-      const customers = await repository.findCustomersByNumber(from.replace(/^\+/, ''));
-      await Promise.all(
-        customers.map(async (customer) =>
-          repository.saveCustomer({ ...customer, permissionStatus, updatedAt: nowIso() })
-        )
-      );
       return res.sendStatus(204);
     } catch (error) {
       return next(error);
@@ -270,7 +270,6 @@ export function createWebhookRouter(repository, sequential) {
           },
           {
             action: 'connect',
-            eventUrl: [publicUrl('/event')],
             endpoint: [{ type: 'app', user: agentName }]
           }
         ]);
@@ -279,7 +278,7 @@ export function createWebhookRouter(repository, sequential) {
         return res.json([
           {
             action: 'talk',
-            text: 'This is a call from ABC. Press 1 for English or press 2 for Malay.'
+            text: 'This is a call from WealthBridge. Press 1 for English or press 2 for Malay.'
           },
           {
             action: 'input',

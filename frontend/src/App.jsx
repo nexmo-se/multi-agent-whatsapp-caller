@@ -45,7 +45,7 @@ function LoginCard({ title, onLogin, agentName }) {
   return (
     <main className="login-page">
       <form className="card login-card" onSubmit={submit}>
-        <div className="eyebrow">ABC / WhatsApp Calling</div>
+        <div className="eyebrow">WealthBridge / WhatsApp Calling</div>
         <h1>{title}</h1>
         {agentName && (
           <p className="muted">
@@ -73,7 +73,7 @@ function Header({ title, subtitle, onLogout }) {
   return (
     <header className="topbar">
       <div>
-        <div className="eyebrow">ABC / WhatsApp Calling</div>
+        <div className="eyebrow">WealthBridge / WhatsApp Calling</div>
         <h1>{title}</h1>
         {subtitle && <p className="muted">{subtitle}</p>}
       </div>
@@ -261,7 +261,7 @@ function Modal({ title, children, onCancel, onConfirm }) {
         <h2>{title}</h2>
         <p>{children}</p>
         <div className="modal-actions">
-          <Button className="secondary" onClick={onCancel}>
+          <Button className="button secondary" onClick={onCancel}>
             Cancel
           </Button>
           <button className="button danger" onClick={onConfirm}>
@@ -393,6 +393,7 @@ function Agent() {
 
   async function upload(event) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setMessage('');
@@ -408,7 +409,7 @@ function Agent() {
       setMessage(
         `${result.addedCount} number${result.addedCount === 1 ? '' : 's'} added. ${result.ignoredCount} number${result.ignoredCount === 1 ? '' : 's'} ignored.${ignored ? ` ${ignored}` : ''}`
       );
-      event.currentTarget.reset();
+      formElement.reset();
       await refresh();
     } catch (err) {
       setError(err.message);
@@ -558,9 +559,6 @@ function Agent() {
           <section className="card">
             <div className="section-heading">
               <h2>Customer import</h2>
-              <Button onClick={refresh} disabled={busy}>
-                Refresh
-              </Button>
             </div>
             <form className="inline-form" onSubmit={addCustomer}>
               <input
@@ -658,7 +656,7 @@ function Agent() {
             <button className="button danger" disabled={busy || !running} onClick={stop}>
               Stop
             </button>
-            <Button className="secondary" disabled={busy} onClick={refresh}>
+            <Button className="button secondary" disabled={busy} onClick={refresh}>
               Refresh
             </Button>
           </div>
@@ -677,7 +675,7 @@ export default function App() {
   ) : (
     <main className="login-page">
       <section className="card">
-        <h1>ABC WhatsApp Calling</h1>
+        <h1>WealthBridge WhatsApp Calling</h1>
         <p>
           Open <a className="link" href="/dashboard">Dashboard</a> or an{' '}
           <a className="link" href="/agent/testagent">agent workspace</a>.

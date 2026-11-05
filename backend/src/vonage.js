@@ -2,7 +2,7 @@ import { tokenGenerate } from '@vonage/jwt';
 import { config, publicUrl } from './config.js';
 import { safeError } from './utils.js';
 
-const API = 'https://api.vonage.com';
+const API = 'https://api.nexmo.com';
 
 function requireCredentials() {
   if (!config.applicationId || !config.privateKey) {
@@ -45,7 +45,7 @@ async function vonageFetch(path, options = {}) {
 export async function ensureVonageUser(username) {
   requireCredentials();
   try {
-    return await vonageFetch(`/v1/users/${encodeURIComponent(username)}`);
+    return await vonageFetch(`/v1/users?name=${encodeURIComponent(username)}`);
   } catch (error) {
     if (error.status !== 404) throw error;
     try {
@@ -68,16 +68,20 @@ export function clientJwt(username) {
   return tokenGenerate(config.applicationId, config.privateKey, {
     subject: username,
     acl: {
-      '/*/users/**': {},
-      '/*/conversations/**': {},
-      '/*/sessions/**': {},
-      '/*/devices/**': {},
-      '/*/image/**': {},
-      '/*/media/**': {},
-      '/*/push/**': {},
-      '/*/knocking/**': {},
-      '/*/legs/**': {}
-    }
+      "paths": {
+        "/*/users/**": {},
+        "/*/conversations/**": {},
+        "/*/sessions/**": {},
+        "/*/devices/**": {},
+        "/*/image/**": {},
+        "/*/media/**": {},
+        "/*/applications/**": {},
+        "/*/push/**": {},
+        "/*/knocking/**": {},
+        "/*/legs/**": {}
+      }
+    },
+    exp: Math.round(new Date().getTime()/1000)+86400
   });
 }
 
@@ -91,17 +95,7 @@ export async function sendPermissionRequest(customerNumber) {
       channel: 'whatsapp',
       message_type: 'custom',
       custom: {
-        type: 'interactive',
-        interactive: {
-          type: 'button',
-          body: { text: 'ABC would like permission to call you on WhatsApp. Do you allow this call?' },
-          action: {
-            buttons: [
-              { type: 'reply', reply: { id: 'allow', title: 'Allow' } },
-              { type: 'reply', reply: { id: 'deny', title: 'Deny' } }
-            ]
-          }
-        }
+        type: 'call_permission_request'
       }
     })
   });

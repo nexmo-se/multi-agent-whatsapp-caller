@@ -25,7 +25,7 @@ export const config = {
   agentPassword: required('AGENT_PASSWORD'),
   sessionSecret: required('SESSION_SECRET'),
   publicBaseUrl: process.env.VCR_INSTANCE_PUBLIC_URL || process.env.PUBLIC_URL,
-  port: Number(process.env.NETU_APP_PORT || process.env.PORT || 8080)
+  port: Number(process.env.NERU_APP_PORT || process.env.PORT || 8080)
 };
 
 export function publicUrl(path = '') {

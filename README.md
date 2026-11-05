@@ -1,4 +1,4 @@
-# ABC multi-agent WhatsApp calling
+# multi-agent WhatsApp calling
 
 A React + Node.js/Express multi-agent outbound calling application for Vonage Cloud Runtime. The browser contains the dashboard and agent workspaces; the backend owns credentials, authorization, Vonage webhooks, call sequencing, and Cloud Runtime persistence.
 
