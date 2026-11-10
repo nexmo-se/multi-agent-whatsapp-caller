@@ -1,11 +1,13 @@
 import jwt from 'jsonwebtoken';
 import { config } from './config.js';
 
-const COOKIE = 'waba_auth';
+const COOKIE_AGENT = 'waba_auth_agent';
+const COOKIE_DASHBOARD = 'waba_auth_dashboard';
 
 export function issueSession(res, payload) {
+  const role = payload.role || "agent"
   const token = jwt.sign(payload, config.sessionSecret, { expiresIn: '12h' });
-  res.cookie(COOKIE, token, {
+  res.cookie(role == "dashboard" ? COOKIE_DASHBOARD : COOKIE_AGENT, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: config.nodeEnv === 'production',
@@ -14,14 +16,16 @@ export function issueSession(res, payload) {
 }
 
 export function clearSession(res) {
-  res.clearCookie(COOKIE);
+  res.clearCookie(COOKIE_AGENT);
+  res.clearCookie(COOKIE_DASHBOARD);
 }
 
 export function readSession(req) {
   const bearer = req.headers.authorization?.startsWith('Bearer ')
     ? req.headers.authorization.slice(7)
     : null;
-  const token = req.cookies?.[COOKIE] || bearer;
+  const isDashboard = req.url.includes('/dashboard') 
+  const token = isDashboard ? req.cookies?.[COOKIE_DASHBOARD] :  req.cookies?.[COOKIE_AGENT]|| bearer;
   if (!token) return null;
 
   try {

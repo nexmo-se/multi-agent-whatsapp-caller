@@ -58,8 +58,14 @@ export function createApiRouter(repository, sequential) {
     }
   });
 
-  router.post('/auth/logout', (req, res) => {
-    res.clearCookie('waba_auth');
+  router.post('/auth/dashboard/logout', (req, res) => {
+    res.clearCookie('waba_auth_dashboard');
+    res.json({ authenticated: false });
+  });
+
+
+  router.post('/auth/agents/logout', (req, res) => {
+    res.clearCookie('waba_auth_agent');
     res.json({ authenticated: false });
   });
 
@@ -86,6 +92,23 @@ export function createApiRouter(repository, sequential) {
         customerRecord(req.params.agentName, result.number)
       );
       return res.status(201).json({ customer });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+    router.delete('/agents/:agentName/customers/:phoneNumber', async (req, res, next) => {
+    try {
+      const result = validateCustomerNumber(req.params.phoneNumber);
+      if (!result.valid) {
+        return res.status(400).json({ error: 'Invalid customer number', reason: result.reason });
+      }
+      const customer = await repository.getCustomer(req.params.agentName, result.number)
+      if (!customer) {
+        return res.status(409).json({ error: 'Customer Not Found', reason: 'not found' });
+      }
+      const deletedCustomer = await repository.deleteCustomer(req.params.agentName, result.number);
+      return res.status(201).json({ customer: deletedCustomer });
     } catch (error) {
       return next(error);
     }

@@ -32,7 +32,9 @@ export function createSequentialService(repository) {
       const number = job.queue[job.position];
       job.position += 1;
       const customer = await repository.getCustomer(agentName, number);
-      if (!customer || customer.permissionStatus !== 'approved') continue;
+      // TODO:
+      // if (!customer || customer.permissionStatus !== 'approved') continue;
+      if (!customer) continue;
 
       const call = await repository.saveCall({
         id: createId('call'),
@@ -97,8 +99,13 @@ export function createSequentialService(repository) {
           error.status = 409;
           throw error;
         }
+        // TODO:
+        // const approved = (await repository.listCustomers(agentName))
+        //   .filter((customer) => customer.permissionStatus === 'approved')
+        //   .map((customer) => customer.phoneNumber);
+
         const approved = (await repository.listCustomers(agentName))
-          .filter((customer) => customer.permissionStatus === 'approved')
+          // .filter((customer) => customer.permissionStatus === 'approved')
           .map((customer) => customer.phoneNumber);
         const job = await repository.saveJob({
           id: createId('job'),

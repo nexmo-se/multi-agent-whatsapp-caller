@@ -6,13 +6,12 @@ import { downloadProtectedResource } from './vonage.js';
 export function createDownloadRouter(repository) {
   const router = express.Router();
 
-  router.get('/recordings/:id/download', requireDashboard, async (req, res, next) => {
+  router.get('/dashboard/recordings/:id/download', requireDashboard, async (req, res, next) => {
     try {
       const recording = await repository.getRecording(req.params.id);
       if (
         !recording ||
-        !recording.url ||
-        !recording.id.startsWith('recording_')
+        !recording.url
       ) {
         return res.status(404).json({ error: 'Recording not found' });
       }
@@ -25,7 +24,7 @@ export function createDownloadRouter(repository) {
     }
   });
 
-  router.get('/transcriptions/:id/download', requireDashboard, async (req, res, next) => {
+  router.get('/dashboard/transcriptions/:id/download', requireDashboard, async (req, res, next) => {
     try {
       const transcription = await repository.getRecording(req.params.id);
       if (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, post } from '../api.js';
-import { Button, Notice, Modal } from '../components.jsx';
+import { Button, Notice, Modal, LoginCard, Header, Empty, Status } from '../components.jsx';
 
 export default function Dashboard() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -57,7 +57,7 @@ export default function Dashboard() {
         title="Call dashboard"
         subtitle="All agents · newest activity first"
         onLogout={() => {
-          post('/api/auth/logout');
+          post('/api/auth/dashboard/logout');
           setLoggedIn(false);
         }}
       />
@@ -70,7 +70,7 @@ export default function Dashboard() {
             Clear
           </button>
         </div>
-        <Notice message={error} error />
+        <Notice message={error} clearMessage={() => setError('')} error />
         <section className="card table-card">
           <div className="section-heading">
             <div>
@@ -107,8 +107,9 @@ export default function Dashboard() {
                       <td>
                         {call.recording ? (
                           <a
+                            target='_blank'
                             className="link"
-                            href={`/api/recordings/${call.recording.id}/download`}
+                            href={`/api/dashboard/recordings/${call.recording.id}/download`}
                           >
                             Download
                           </a>
@@ -119,8 +120,9 @@ export default function Dashboard() {
                       <td>
                         {call.transcription ? (
                           <a
+                            target='_blank'
                             className="link"
-                            href={`/api/transcriptions/${call.transcription.id}/download`}
+                            href={`/api/dashboard/transcriptions/${call.transcription.id}/download`}
                           >
                             Download
                           </a>

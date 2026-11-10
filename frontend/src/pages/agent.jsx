@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { api, post } from '../api.js';
+import { api, post, del } from '../api.js';
 import { createClient, loginClient } from '../vonage.js';
-import { Header, LoginCard, Notice, Dialer, Button, Empty, Status } from '../components.jsx';
+import { Header, LoginCard, Notice, Dialer, Button, Empty, Status, NameCard, OnCallModal } from '../components.jsx';
 
 export default function Agent() {
   const agentName = decodeURIComponent(window.location.pathname.split('/')[2] || '');
@@ -15,17 +15,21 @@ export default function Agent() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [sdkError, setSdkError] = useState('');
+  const [outboundCallId, setOutboundCallId] = useState(null);
+  const [isAnswered, setIsAnswered] = useState(false)
 
   async function signIn(password) {
     const result = await post('/api/auth/agent', { agentName, password });
     const nextClient = createClient();
-    nextClient.on('callInvite', (callId, from) => setIncoming({ callId, from }));
-    nextClient.on('callInviteCancel', () => setIncoming(null));
+    nextClient.on('callInvite', (callId, from) => {setIncoming({ callId, from }); setIsAnswered(false);});
+    nextClient.on('callInviteCancel', () => {setIncoming(null);});
     nextClient.on('sessionError', (err) =>
       setSdkError(err?.message || 'Client SDK session error')
     );
     nextClient.on('callHangup', () => {
       setIncoming(null);
+      setOutboundCallId(null);
+      setMessage('')
       refresh();
     });
     await loginClient(nextClient, result.jwt);
@@ -112,6 +116,21 @@ export default function Agent() {
     }
   }
 
+    async function removePhoneNumber(number) {
+    setBusy(true);
+    setMessage('');
+    setError('');
+    try {
+      await del(`/api/agents/${encodeURIComponent(agentName)}/customers/${number}`);
+      setMessage(`Phone Number ${number} removed.`);
+      await refresh();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function directCall(number) {
     if (!client) return setError('Client SDK is not connected');
     setBusy(true);
@@ -123,7 +142,7 @@ export default function Agent() {
         customerNumber: number
       });
       call = result.call;
-      await client.serverCall({
+      const vonageCallId = await client.serverCall({
         to: number,
         customerNumber: number,
         agentName,
@@ -131,6 +150,7 @@ export default function Agent() {
         callId: call.id
       });
       setMessage(`Calling ${number}.`);
+      setOutboundCallId(vonageCallId)
     } catch (err) {
       if (call) {
         await post(`/api/agents/${encodeURIComponent(agentName)}/calls/${call.id}/failed`).catch(
@@ -180,7 +200,7 @@ export default function Agent() {
   async function answer() {
     try {
       await client.answer(incoming.callId);
-      setIncoming(null);
+      setIsAnswered(true);
     } catch (err) {
       setSdkError(err.message);
     }
@@ -195,8 +215,22 @@ export default function Agent() {
     }
   }
 
+  async function hangup(callId) {
+    try {
+      await client.hangup(callId);
+      setOutboundCallId(null);
+      setIncoming(null);
+      setMessage('')
+    } catch (err) {
+      setSdkError(err.message);
+    }
+  }
+
   if (!authenticated) {
-    return <LoginCard title="Agent sign in" agentName={agentName} onLogin={signIn} />;
+    if (agentName && agentName !== '') {
+        return <LoginCard title="Agent sign in" agentName={agentName} onLogin={signIn}/>;
+    }
+    return <NameCard title="Agent Name" />;
   }
 
   const running = job?.status === 'running';
@@ -206,15 +240,15 @@ export default function Agent() {
         title={`Agent: ${agentName}`}
         subtitle="Outbound WhatsApp calling workspace"
         onLogout={() => {
-          post('/api/auth/logout');
+          post('/api/auth/agents/logout');
           setAuthenticated(false);
           setClient(null);
         }}
       />
       <main className="content">
-        <Notice message={message} />
-        <Notice message={error || sdkError} error />
-        {incoming && (
+        <Notice message={message} clearMessage={() => setMessage('')} />
+        <Notice message={error || sdkError} clearMessage={error ? () => setError('') : () => setSdkError('')} error />
+        {/* {incoming && (
           <section className="card incoming">
             <div>
               <div className="eyebrow">Incoming Call</div>
@@ -227,6 +261,15 @@ export default function Agent() {
               </button>
             </div>
           </section>
+        )} */}
+        {incoming && (
+          <OnCallModal
+          customerName={incoming.from || 'Unknown'}
+          onAnswer={answer}
+          onHangUp={() => hangup(incoming.callId)}
+          onReject={reject}
+          isAnswered={isAnswered}
+          />
         )}
         <div className="grid two">
           <Dialer
@@ -234,6 +277,8 @@ export default function Agent() {
             setValue={setDialNumber}
             onCall={() => directCall(dialNumber)}
             disabled={busy}
+            isCalling={outboundCallId}
+            onHangUp={() => hangup(outboundCallId)}
           />
           <section className="card">
             <div className="section-heading">
@@ -292,21 +337,30 @@ export default function Agent() {
                         <Status>{customer.callStatus || 'idle'}</Status>
                       </td>
                       <td>
-                        {customer.permissionStatus === 'approved' ? (
+                        <div  className="button-row">
+                          {customer.permissionStatus === 'approved' ? (
+                            <Button
+                              disabled={busy}
+                              onClick={() => directCall(customer.phoneNumber)}
+                            >
+                              Call
+                            </Button>
+                          ) : (
+                            <Button
+                              disabled={busy}
+                              onClick={() => requestPermission(customer.phoneNumber)}
+                            >
+                              Request Permission
+                            </Button>
+                          )}
                           <Button
-                            disabled={busy}
-                            onClick={() => directCall(customer.phoneNumber)}
-                          >
-                            Call
-                          </Button>
-                        ) : (
-                          <Button
-                            disabled={busy}
-                            onClick={() => requestPermission(customer.phoneNumber)}
-                          >
-                            Request Permission
-                          </Button>
-                        )}
+                              disabled={busy}
+                              onClick={() => removePhoneNumber(customer.phoneNumber)}
+                              className="button secondary"
+                            >
+                              Remove
+                            </Button>
+                          </div>
                       </td>
                     </tr>
                   ))}

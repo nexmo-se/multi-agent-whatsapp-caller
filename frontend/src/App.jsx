@@ -5,7 +5,7 @@ export default function App() {
   const path = window.location.pathname;
   return path === '/dashboard' || path === '/dashboard/' ? (
     <Dashboard />
-  ) : path.startsWith('/agent/') ? (
+  ) : path === '/agent' || /^\/agent\/[^/]+\/?$/.test(path) ? (
     <Agent />
   ) : (
     <main className="login-page">
@@ -13,7 +13,7 @@ export default function App() {
         <h1>WealthBridge WhatsApp Calling</h1>
         <p>
           Open <a className="link" href="/dashboard">Dashboard</a> or an{' '}
-          <a className="link" href="/agent/testagent">agent workspace</a>.
+          <a className="link" href="/agent">agent workspace</a>.
         </p>
       </section>
     </main>

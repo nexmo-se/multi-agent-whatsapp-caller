@@ -95,7 +95,16 @@ export async function sendPermissionRequest(customerNumber) {
       channel: 'whatsapp',
       message_type: 'custom',
       custom: {
-        type: 'call_permission_request'
+        "type": "interactive",
+        "interactive": {
+          "type": "call_permission_request",
+          "body": {
+            "text": "Do you agree to receive calls from WealthBridge?"
+          },
+          "action": {
+          "name": "call_permission_request"
+          }
+        }
       }
     })
   });
@@ -104,16 +113,23 @@ export async function sendPermissionRequest(customerNumber) {
 export async function createWhatsAppCall({ agentName, customerNumber, workflowType, callId }) {
   if (!config.whatsappFrom) throw new Error('WHATSAPP_FROM is not configured');
   const callbacks = {
-    answer_url: [publicUrl('/answer')],
+    answer_url: [`${publicUrl('/answer')}?${new URLSearchParams({
+        agentName,
+        customerNumber,
+        workflowType,
+        callId,
+      }).toString()}`],
     event_url: [publicUrl('/event')]
   };
   return vonageFetch('/v1/calls', {
     method: 'POST',
     body: JSON.stringify({
       ...callbacks,
-      from: { type: 'whatsapp', number: config.whatsappFrom },
-      to: [{ type: 'whatsapp', number: customerNumber }],
-      custom_data: { agentName, customerNumber, workflowType, callId }
+      // TODO:
+      from: { type: 'phone', number: config.whatsappFrom },
+      // to: [{ type: 'whatsapp', number: customerNumber }],
+      to: [{ type: 'phone', number: customerNumber }]
+      // custom_data: { agentName, customerNumber, workflowType, callId }
     })
   });
 }

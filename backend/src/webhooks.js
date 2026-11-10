@@ -102,7 +102,8 @@ export function createWebhookRouter(repository, sequential) {
           withRecording(),
           {
             action: 'talk',
-            text: 'This is a call from WealthBridge. Press 1 for English or press 2 for Malay.'
+            text: 'This is a call from WealthBridge. Press 1 for English or press 2 for Malay.',
+            bargeIn: true
           },
           {
             action: 'input',
@@ -121,12 +122,22 @@ export function createWebhookRouter(repository, sequential) {
       }
 
       return res.json([
-        withRecording(),
+        //TODO
         {
+          action: 'talk',
+          text: "Please wait while we connect you to the user."
+        },
+         withRecording(),
+         {
           action: 'connect',
           from: config.whatsappFrom,
-          endpoint: [{ type: 'whatsapp', number: customerNumber }]
+          endpoint: [{ type: 'phone', number: customerNumber }]
         }
+        // {
+        //   action: 'connect',
+        //   from: config.whatsappFrom,
+        //   endpoint: [{ type: 'whatsapp', number: customerNumber }]
+        // }
       ]);
     } catch (error) {
       return next(error);
@@ -138,7 +149,7 @@ export function createWebhookRouter(repository, sequential) {
       const body = req.body || {};
       const eventType = body.event || "";
 
-      console.log("voice event body", body)
+      console.log("voice event", body)
 
       if (body.message_uuid && body.to && body.from == config.whatsappFrom && body.status == "rejected") {
         const customers = await repository.findCustomersByNumber(body.to.replace(/^\+/, ''));
@@ -185,8 +196,9 @@ export function createWebhookRouter(repository, sequential) {
       if (status) updates.status = status;
       if (endedAt) {
         updates.endedAt = endedAt;
-        updates.duration = duration(call.startedAt, endedAt);
+        updates.duration = body.duration || duration(call.startedAt, endedAt);
       }
+
       await repository.updateCall(call.id, updates);
       if (status) await repository.updateCustomerCallStatus(call.agentName, call.customerNumber, status);
       if (status && sequential.terminal.has(status) && call.workflowType === 'sequential') {
@@ -270,6 +282,7 @@ export function createWebhookRouter(repository, sequential) {
           },
           {
             action: 'connect',
+            from: call.customerNumber,
             endpoint: [{ type: 'app', user: agentName }]
           }
         ]);

@@ -193,6 +193,28 @@ input:focus {
   padding: 11px 14px;
   border-radius: 7px;
   margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  position: fixed;
+  bottom: 36px;
+  right: 48px;
+  min-width: 30%;
+  height: 80px;
+  font-size: 20px;
+  z-index: 9999;
+  box-shadow: 10px 5px 5px rgb(1, 77, 1);
+}
+
+.notice-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0 4px;
+  color: inherit;
 }
 
 .notice.error {
@@ -393,6 +415,127 @@ tbody tr:hover {
 .modal-actions {
   justify-content: flex-end;
   margin-top: 22px;
+}
+
+
+.oncall-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+
+.oncall-window {
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  padding: 35px 25px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  animation: callAppear 0.3s ease-out;
+}
+
+.oncall-status {
+  color: #777;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.oncall-avatar {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #e8f0ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px; 
+}
+
+.oncall-ringing {
+  animation: callPulse 1.5s infinite;
+}
+
+.oncall-window h2 {
+  font-size: 23px;
+  margin: 10px 0;
+  color: #222;
+}
+
+.oncall-subtitle {
+  color: #888;
+  font-size: 14px;
+  margin-bottom: 35px;
+}
+
+.oncall-actions {
+  display: flex;
+  justify-content: center;
+  gap: 65px;
+}
+
+.oncall-button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.oncall-button span {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 27px;
+  transition: transform 0.2s;
+}
+
+.oncall-button:hover span {
+  transform: scale(1.1);
+}
+
+.oncall-button small {
+  font-size: 13px;
+  color: #555;
+}
+
+.oncall-button.reject span {
+  background: #e53935;
+}
+
+.oncall-button.answer span {
+  background: #2eae60;
+}
+
+@keyframes callPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(52, 120, 246, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 15px rgba(52, 120, 246, 0);
+  }
+}
+
+@keyframes callAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (max-width: 760px) {

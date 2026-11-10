@@ -18,3 +18,9 @@ export const post = (path, body) =>
     method: 'POST',
     body: body instanceof FormData ? body : JSON.stringify(body || {})
   });
+
+export const del = (path, body) =>
+  api(path, {
+    method: 'DELETE',
+  });
+

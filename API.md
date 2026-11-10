@@ -6,13 +6,13 @@ All application API routes are served by the Express server. Browser routes use 
 
 - `POST /api/auth/dashboard` `{ "password": "..." }`
 - `POST /api/auth/agent` `{ "agentName": "testagent", "password": "..." }` creates the Vonage user idempotently and returns a Client SDK JWT.
-- `POST /api/auth/logout`
 
 ## Agent routes
 
 The authenticated agent must match `:agentName` in the URL.
 
 - `GET /api/agents/:agentName/customers`
+- `DELETE /api/agents/:agentName/customers`
 - `POST /api/agents/:agentName/customers` `{ "phoneNumber": "6591234567" }`
 - `POST /api/agents/:agentName/customers/upload` multipart field `file`
 - `POST /api/agents/:agentName/customers/:number/permission`
@@ -21,6 +21,7 @@ The authenticated agent must match `:agentName` in the URL.
 - `POST /api/agents/:agentName/trigger` optionally includes the current UI list; the backend always reloads persisted approved customers.
 - `POST /api/agents/:agentName/stop`
 - `GET /api/agents/:agentName/job`
+- `POST /api/agents/auth/logout`
 
 A second active sequential job for the same agent returns `409 Conflict`. Jobs for other agents are independent.
 
@@ -28,8 +29,9 @@ A second active sequential job for the same agent returns `409 Conflict`. Jobs f
 
 - `GET /api/dashboard/calls?page=1&pageSize=10`
 - `POST /api/dashboard/clear` clears application-owned Cloud Runtime State data and never deletes Vonage users.
-- `GET /api/recordings/:id/download`
-- `GET /api/transcriptions/:id/download`
+- `GET /api/dashboard/recordings/:id/download`
+- `GET /api/dashboard/transcriptions/:id/download`
+- `POST /api/dashboard/auth/logout`
 
 The download endpoints authenticate to Vonage on the server and stream the protected resource. Vonage URLs and credentials never reach React.
 
