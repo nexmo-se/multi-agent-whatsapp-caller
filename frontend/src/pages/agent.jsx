@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, post, del } from '../api.js';
 import { createClient, loginClient } from '../vonage.js';
 import { Header, LoginCard, Notice, Dialer, Button, Empty, Status, NameCard, OnCallModal } from '../components.jsx';
@@ -16,7 +16,9 @@ export default function Agent() {
   const [busy, setBusy] = useState(false);
   const [sdkError, setSdkError] = useState('');
   const [outboundCallId, setOutboundCallId] = useState(null);
-  const [isAnswered, setIsAnswered] = useState(false)
+  const [isAnswered, setIsAnswered] = useState(false);
+  const refreshInProgress = useRef(false);
+  const [pollingEnabled, setPollingEnabled] = useState(false);
 
   async function signIn(password) {
     const result = await post('/api/auth/agent', { agentName, password });
@@ -37,18 +39,44 @@ export default function Agent() {
     setAuthenticated(true);
   }
 
-  async function refresh() {
+  async function refresh({ silent = false } = {}) {
+    // Prevent a timer tick from racing with a manual refresh or an action refresh.
+    if (refreshInProgress.current) return;
+    refreshInProgress.current = true;
+
     try {
       const [customersResponse, jobResponse] = await Promise.all([
         api(`/api/agents/${encodeURIComponent(agentName)}/customers`),
         api(`/api/agents/${encodeURIComponent(agentName)}/job`)
       ]);
+
       setCustomers(customersResponse.items);
       setJob(jobResponse.job);
     } catch (err) {
-      setError(err.message);
+      if (!silent) setError(err.message);
+    } finally {
+      refreshInProgress.current = false;
     }
   }
+
+  useEffect(() => {
+    if (job?.status === 'completed') {
+      setPollingEnabled(false);
+    }
+  }, [job]);
+
+  useEffect(() => {
+    if (!authenticated || !pollingEnabled) return undefined;
+
+    refresh({ silent: true });
+
+    const timer = window.setInterval(() => {
+      console.log("start refresh...")
+      refresh({ silent: true });
+    }, 2000);
+
+    return () => window.clearInterval(timer);
+  }, [authenticated, agentName, pollingEnabled]);
 
   useEffect(() => {
     if (authenticated) refresh();
@@ -172,6 +200,7 @@ export default function Agent() {
         customers
       });
       setJob(result.job);
+      setPollingEnabled(true);
       setMessage(
         result.job.queue.length
           ? 'Sequential calling started.'
