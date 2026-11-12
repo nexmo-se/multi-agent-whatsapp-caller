@@ -66,7 +66,7 @@ export default function Agent() {
   }, [job]);
 
   useEffect(() => {
-    if (!authenticated || !pollingEnabled) return undefined;
+    if (!authenticated || (!pollingEnabled && !outboundCallId)) return undefined;
 
     refresh({ silent: true });
 
@@ -76,7 +76,7 @@ export default function Agent() {
     }, 2000);
 
     return () => window.clearInterval(timer);
-  }, [authenticated, agentName, pollingEnabled]);
+  }, [authenticated, agentName, pollingEnabled, outboundCallId]);
 
   useEffect(() => {
     if (authenticated) refresh();
@@ -350,7 +350,7 @@ export default function Agent() {
                 <thead>
                   <tr>
                     <th>Phone number</th>
-                    <th>Permission</th>
+                    {/* <th>Permission</th> */}
                     <th>Call status</th>
                     <th>Action</th>
                   </tr>
@@ -359,9 +359,9 @@ export default function Agent() {
                   {customers.map((customer) => (
                     <tr key={customer.phoneNumber}>
                       <td>{customer.phoneNumber}</td>
-                      <td>
+                      {/* <td>
                         <Status>{customer.permissionStatus}</Status>
-                      </td>
+                      </td> */}
                       <td>
                         <Status>{customer.callStatus || 'idle'}</Status>
                       </td>

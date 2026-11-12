@@ -4,8 +4,6 @@ import { createId, nowIso } from './utils.js';
 import { validateAgentName } from './validation.js';
 import { config } from './config.js';
 
-const value = (body, key) =>
-  body?.[key] ?? body?.[key.replace(/_([a-z])/g, (_, c) => c.toUpperCase())];
 
 const customData = (body) => {
   const raw = body?.custom_data ?? body?.customData ?? {};
@@ -59,6 +57,7 @@ export function createWebhookRouter(repository, sequential) {
       const workflowType = data.workflowType || data.workflow_type || 'direct';
       const callId = data.callId || data.call_id;
       const uuid = body.uuid || body.call_uuid || req.query.uuid || req.query.call_uuid;
+
       let call = callId
         ? await repository.getCall(callId)
         : await repository.findCallByUuid(uuid);
@@ -122,27 +121,36 @@ export function createWebhookRouter(repository, sequential) {
       }
 
       return res.json([
-        //TODO
         {
           action: 'talk',
           text: "Please wait while we connect you to the user."
         },
          withRecording(),
-         {
+        {
           action: 'connect',
           from: config.whatsappFrom,
-          endpoint: [{ type: 'phone', number: customerNumber }]
+          endpoint: [{ type: 'whatsapp', number: customerNumber }]
         }
-        // {
-        //   action: 'connect',
-        //   from: config.whatsappFrom,
-        //   endpoint: [{ type: 'whatsapp', number: customerNumber }]
-        // }
       ]);
     } catch (error) {
       return next(error);
     }
   });
+
+  router.post('/status', async (req, res, next) => {
+    console.log("message status: ", req.body)
+     return res.sendStatus(204);
+  })
+
+  router.post('/inbound', async (req, res, next) => {
+    console.log("message inbound: ", req.body)
+     return res.sendStatus(204);
+  })
+
+    router.post('/rtc-event', async (req, res, next) => {
+    console.log("rtc event: ", req.body)
+     return res.sendStatus(204);
+  })
 
   router.post('/event', async (req, res, next) => {
     try {

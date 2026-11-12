@@ -99,11 +99,8 @@ export function createSequentialService(repository) {
           error.status = 409;
           throw error;
         }
-        // TODO:
-        // const approved = (await repository.listCustomers(agentName))
-        //   .filter((customer) => customer.permissionStatus === 'approved')
-        //   .map((customer) => customer.phoneNumber);
 
+        // TODO
         const approved = (await repository.listCustomers(agentName))
           // .filter((customer) => customer.permissionStatus === 'approved')
           .map((customer) => customer.phoneNumber);

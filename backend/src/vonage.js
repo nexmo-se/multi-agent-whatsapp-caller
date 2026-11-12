@@ -95,16 +95,24 @@ export async function sendPermissionRequest(customerNumber) {
       channel: 'whatsapp',
       message_type: 'custom',
       custom: {
-        "type": "interactive",
-        "interactive": {
-          "type": "call_permission_request",
-          "body": {
-            "text": "Do you agree to receive calls from WealthBridge?"
-          },
-          "action": {
-          "name": "call_permission_request"
+        type: "template",
+        template: {
+          name: "call_permission_template",
+          language: {
+          code: "en"
           }
         }
+        // "type": "call_permission_request"
+        // "type": "interactive",
+        // "interactive": {
+        //   "type": "call_permission_request",
+        //   "body": {
+        //     "text": "Do you agree to receive calls from WealthBridge?"
+        //   },
+        //   "action": {
+        //   "name": "call_permission_request"
+        //   }
+        // }
       }
     })
   });
@@ -125,11 +133,8 @@ export async function createWhatsAppCall({ agentName, customerNumber, workflowTy
     method: 'POST',
     body: JSON.stringify({
       ...callbacks,
-      // TODO:
-      from: { type: 'phone', number: config.whatsappFrom },
-      // to: [{ type: 'whatsapp', number: customerNumber }],
-      to: [{ type: 'phone', number: customerNumber }]
-      // custom_data: { agentName, customerNumber, workflowType, callId }
+      from: { type: 'whatsapp', number: config.whatsappFrom },
+      to: [{ type: 'whatsapp', number: customerNumber }],
     })
   });
 }
