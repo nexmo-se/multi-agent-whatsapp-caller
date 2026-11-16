@@ -227,24 +227,31 @@ export default function Agent() {
   }
 
   async function answer() {
+    setBusy(true);
     try {
       await client.answer(incoming.callId);
       setIsAnswered(true);
     } catch (err) {
       setSdkError(err.message);
+    } finally {
+      setBusy(false);
     }
   }
 
   async function reject() {
+    setBusy(true);
     try {
       await client.reject(incoming.callId);
       setIncoming(null);
     } catch (err) {
       setSdkError(err.message);
+    } finally {
+      setBusy(false);
     }
   }
 
   async function hangup(callId) {
+    setBusy(true);
     try {
       await client.hangup(callId);
       setOutboundCallId(null);
@@ -252,6 +259,8 @@ export default function Agent() {
       setMessage('')
     } catch (err) {
       setSdkError(err.message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -298,6 +307,7 @@ export default function Agent() {
           onHangUp={() => hangup(incoming.callId)}
           onReject={reject}
           isAnswered={isAnswered}
+          disabled={busy} 
           />
         )}
         <div className="grid two">

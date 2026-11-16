@@ -168,7 +168,7 @@ export function Modal({ title, children, onCancel, onConfirm }) {
   );
 }
 
-export function OnCallModal({ customerName, onAnswer, onReject, onHangUp, isAnswered }) {
+export function OnCallModal({ customerName, onAnswer, onReject, onHangUp, isAnswered, disabled }) {
   const ringtoneRef = useRef(null);
 
   useEffect(() => {
@@ -221,6 +221,7 @@ export function OnCallModal({ customerName, onAnswer, onReject, onHangUp, isAnsw
               className="oncall-button reject"
               onClick={onHangUp}
               aria-label="Reject call"
+              disabled={disabled}
             >
               <span>✕</span>
               <small>Hang Up</small>
@@ -233,6 +234,7 @@ export function OnCallModal({ customerName, onAnswer, onReject, onHangUp, isAnsw
                 className="oncall-button reject"
                 onClick={onReject}
                 aria-label="Reject call"
+                disabled={disabled}
               >
                 <span>✕</span>
                 <small>Reject</small>
@@ -243,6 +245,7 @@ export function OnCallModal({ customerName, onAnswer, onReject, onHangUp, isAnsw
                 className="oncall-button answer"
                 onClick={onAnswer}
                 aria-label="Answer call"
+                disabled={disabled}
               >
                 <span>☎</span>
                 <small>Answer</small>
