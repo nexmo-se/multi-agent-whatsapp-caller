@@ -97,11 +97,26 @@ export async function sendPermissionRequest(customerNumber) {
       custom: {
         type: "template",
         template: {
-          name: "call_permission_template",
+          name: "user_permission_template",
           language: {
           code: "en"
           }
-        }
+        },       
+        components: [
+          {
+            type: "body",
+            parameters: [
+              {
+                type: "text",
+                text: "Vonage User"
+              },
+              {
+                "type": "text",
+                "text": "Ticket #38831"
+              }
+            ]
+          }
+        ]
         // "type": "call_permission_request"
         // "type": "interactive",
         // "interactive": {

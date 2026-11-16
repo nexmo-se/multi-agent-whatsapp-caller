@@ -5,13 +5,9 @@ instance:
     runtime: nodejs22
     region: aws.apse1
     application-id: <APP_ID>
-    build-script: ./build.sh
     entrypoint:
         - node
         - backend/src/server.js
-    capabilities:
-        - voice
-        - messages-v1
     environment:
         - name: DASHBOARD_PASSWORD
           secret: DASHBOARD_PASSWORD
